@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Daybook",
-    "slug": "daybook",
+    "name": "WhatToDo",
+    "slug": "what-to-do",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -38,7 +38,7 @@
         }
       ]
     ],
-    "scheme": "daybook",
+    "scheme": "whattodo",
     "experiments": {
       "typedRoutes": false
     }

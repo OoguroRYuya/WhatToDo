@@ -1,4 +1,4 @@
-# Daybook: Digital To-Do & Note Manager
+# WhatToDo: Digital To-Do & Note Manager
 
 An offline-first to-do and notes app for **React Native (Expo SDK 58)**. Data lives in SQLite on the phone, backs up to Firebase on request, shows a daily quote from a public API, and can lock notes with a PIN (AES-256 encryption).
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ComponentProps } from 'react';
 import { AccessibilityInfo, Animated, StyleSheet, Text, View, type DimensionValue } from 'react-native';
 import { useTheme } from '@/theme/useTheme';
 import { fonts, radius, space, text } from '@/theme/tokens';
@@ -46,13 +46,33 @@ export function ListSkeleton({ rows = 4 }: { rows?: number }) {
   );
 }
 
-export function EmptyState({ title, body, action, onAction }: { title: string; body: string; action?: string; onAction?: () => void }) {
+export function EmptyState({
+  title,
+  body,
+  action,
+  actionIcon = 'plus',
+  onAction,
+}: {
+  title: string;
+  body: string;
+  action?: string;
+  actionIcon?: ComponentProps<typeof Button>['icon'];
+  onAction?: () => void;
+}) {
   const { p } = useTheme();
   return (
     <View style={[styles.box, { borderColor: p.rule }]}>
       <Text style={[styles.title, { color: p.ink }]}>{title}</Text>
       <Text style={[styles.body, { color: p.muted }]}>{body}</Text>
-      {action && onAction && <Button label={action} onPress={onAction} variant="secondary" icon="plus" style={{ alignSelf: 'flex-start' }} />}
+      {action && onAction && (
+        <Button
+          label={action}
+          onPress={onAction}
+          variant="secondary"
+          icon={actionIcon}
+          style={{ alignSelf: 'flex-start' }}
+        />
+      )}
     </View>
   );
 }

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FlatList, Platform, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -18,6 +18,7 @@ import {
 import { getDailyQuote, type QuoteResult } from '@/lib/quotes';
 import { localDate } from '@/lib/time';
 import { QuoteCard } from '@/components/QuoteCard';
+import { SearchBar } from '@/components/SearchBar';
 import { Segmented } from '@/components/Segmented';
 import { SyncStamp } from '@/components/SyncStamp';
 import { NoteRow, TodoRow } from '@/components/Rows';
@@ -45,6 +46,7 @@ export default function HomeScreen() {
 
   const [todos, setTodos] = useState<Todo[]>([]);
   const [notes, setNotes] = useState<NoteListItem[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
   const [summary, setSummary] = useState<Summary>(EMPTY);
   const [lastBackup, setLastBackup] = useState<string | null>(null);
   const [load, setLoad] = useState<Load>('loading');
@@ -121,6 +123,21 @@ export default function HomeScreen() {
 
   const today = new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
 
+  const query = searchQuery.trim().toLowerCase();
+  const filteredTodos = useMemo(() => {
+    if (!query) return todos;
+    return todos.filter((t) => t.title.toLowerCase().includes(query));
+  }, [todos, query]);
+
+  const filteredNotes = useMemo(() => {
+    if (!query) return notes;
+    return notes.filter(
+      (n) => n.title.toLowerCase().includes(query) || n.preview.toLowerCase().includes(query),
+    );
+  }, [notes, query]);
+
+  const isSearching = query.length > 0;
+
   const header = (
     <View style={styles.header}>
       <View style={styles.titleRow}>
@@ -145,9 +162,15 @@ export default function HomeScreen() {
         value={tab}
         onChange={setTab}
         options={[
-          { value: 'todos', label: 'To-do', count: todos.length },
-          { value: 'notes', label: 'Notes', count: notes.length },
+          { value: 'todos', label: 'To-do', count: isSearching ? filteredTodos.length : todos.length },
+          { value: 'notes', label: 'Notes', count: isSearching ? filteredNotes.length : notes.length },
         ]}
+      />
+
+      <SearchBar
+        value={searchQuery}
+        onChangeText={setSearchQuery}
+        placeholder={tab === 'todos' ? 'Search to-dos...' : 'Search notes...'}
       />
     </View>
   );
@@ -157,6 +180,14 @@ export default function HomeScreen() {
       <ListSkeleton />
     ) : load === 'error' ? (
       <ErrorState title="Your lists did not load" body="The local database did not answer. Pull down to try again." onRetry={reload} />
+    ) : isSearching ? (
+      <EmptyState
+        title="No matches found"
+        body={`No ${tab === 'todos' ? 'to-dos' : 'notes'} matching "${searchQuery.trim()}".`}
+        action="Clear search"
+        actionIcon="x"
+        onAction={() => setSearchQuery('')}
+      />
     ) : tab === 'todos' ? (
       <EmptyState title="Nothing to do yet" body="Add the first thing you want to get done today." action="New to-do" onAction={create} />
     ) : (
@@ -180,14 +211,14 @@ export default function HomeScreen() {
     <SafeAreaView style={{ flex: 1, backgroundColor: p.paper }} edges={['top']}>
       {tab === 'todos' ? (
         <FlatList
-          data={load === 'ready' ? todos : []}
+          data={load === 'ready' ? filteredTodos : []}
           keyExtractor={(t) => t.id}
           renderItem={({ item }) => <TodoRow item={item} onToggle={onToggle} onOpen={openTodo} />}
           {...listProps}
         />
       ) : (
         <FlatList
-          data={load === 'ready' ? notes : []}
+          data={load === 'ready' ? filteredNotes : []}
           keyExtractor={(n) => n.id}
           renderItem={({ item }) => <NoteRow item={item} onOpen={openNote} />}
           {...listProps}

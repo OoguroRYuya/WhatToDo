@@ -70,7 +70,7 @@ export default function SignInScreen() {
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           <View style={styles.column}>
             <Text style={[styles.wordmark, { color: p.accent }]} accessibilityRole="header">
-              Daybook
+              WhatToDo
             </Text>
             <Text style={[styles.head, { color: p.ink }]}>
               {isRegister ? 'Make your account' : 'Your day, kept'}
